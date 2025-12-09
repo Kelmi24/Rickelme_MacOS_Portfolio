@@ -20,7 +20,7 @@ const renderText = (text, className, baseWeight = 400) => {
 };
 
 const setupTextHover = (container, type) => {
-    if (!container) return;
+    if (!container) return () => {};
 
     const letters = container.querySelectorAll("span");
     const { min, max, default: base } = FONT_WEIGHTS[type];
@@ -55,6 +55,11 @@ const setupTextHover = (container, type) => {
 
     container.addEventListener("mousemove", handleMouseMove);
     container.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+        container.removeEventListener("mousemove", handleMouseMove);
+        container.removeEventListener("mouseleave", handleMouseLeave);
+    };
 };
 
 const Welcome = () => {
@@ -66,8 +71,8 @@ const Welcome = () => {
         const cleanupSubtitle = setupTextHover(subtitleRef.current, "subtitle");
 
         return () => {
-            cleanupTitle;
-            cleanupSubtitle;
+            cleanupTitle();
+            cleanupSubtitle();
         };
     }, []);
 
@@ -84,6 +89,7 @@ const Welcome = () => {
         {renderText(
             "Portfolio",
             "text-9xl italic font-georama",
+            400,
         )}
     </h1>
 
